@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
@@ -82,16 +82,16 @@
 </style>
 </head>
 <body>
-  <h1>Focus Bypass</h1>
+  <h1 id="title">Focus Bypass</h1>
   <div class="host" id="host">...</div>
   <div class="row">
     <button id="toggle">...</button>
-    <button class="ghost" id="reload" title="Перезагрузить вкладку">↻</button>
+    <button class="ghost" id="reload" title="">↻</button>
   </div>
   <div class="status" id="status"></div>
-  <h2>Активные домены</h2>
+  <h2 id="listHeading"></h2>
   <ul id="list"></ul>
-  <div class="empty" id="empty" hidden>Пока пусто - включи на нужном сайте</div>
+  <div class="empty" id="empty" hidden></div>
   <script src="popup.js"></script>
 </body>
 </html>

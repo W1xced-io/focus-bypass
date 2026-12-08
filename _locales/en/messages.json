@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "Focus Bypass",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Per-site focus/visibility spoof. Off by default, enable per domain in the popup.",
+    "description": "Extension description"
+  },
+  "hostLabel": {
+    "message": "Current site",
+    "description": "Hostname row label"
+  },
+  "noTab": {
+    "message": "no tab access",
+    "description": "When hostname cannot be read"
+  },
+  "enable": {
+    "message": "Enable on this site",
+    "description": "Toggle button when disabled"
+  },
+  "disable": {
+    "message": "Disable on this site",
+    "description": "Toggle button when enabled"
+  },
+  "unavailable": {
+    "message": "unavailable",
+    "description": "Toggle disabled"
+  },
+  "statusOn": {
+    "message": "Bypass on - press F5",
+    "description": "Status when enabled"
+  },
+  "statusOff": {
+    "message": "Bypass off",
+    "description": "Status when disabled"
+  },
+  "activeDomains": {
+    "message": "Active domains",
+    "description": "List heading"
+  },
+  "emptyList": {
+    "message": "Empty - enable on the site you need",
+    "description": "Empty allowlist hint"
+  },
+  "reloadTitle": {
+    "message": "Reload tab",
+    "description": "Reload button tooltip"
+  },
+  "removeTitle": {
+    "message": "Remove",
+    "description": "Remove domain button tooltip"
+  }
+}

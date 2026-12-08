@@ -1,5 +1,7 @@
 let currentHost = null;
 
+const t = (key) => browser.i18n.getMessage(key) || key;
+
 async function getAllowlist() {
   const data = await browser.storage.local.get("allowlist");
   return Array.isArray(data.allowlist) ? data.allowlist : [];
@@ -22,30 +24,38 @@ function hostOf(url) {
   }
 }
 
+function applyStaticStrings() {
+  document.getElementById("title").textContent = browser.i18n.getMessage("extName") || "Focus Bypass";
+  document.getElementById("listHeading").textContent = t("activeDomains");
+  document.getElementById("empty").textContent = t("emptyList");
+  document.getElementById("reload").title = t("reloadTitle");
+}
+
 function render(host, allowlist) {
   const enabled = host && allowlist.includes(host);
   const toggle = document.getElementById("toggle");
   const status = document.getElementById("status");
   const hostEl = document.getElementById("host");
 
-  hostEl.textContent = host || "нет доступа к вкладке";
+  hostEl.textContent = host || t("noTab");
 
   if (!host) {
     toggle.disabled = true;
-    toggle.textContent = "недоступно";
+    toggle.textContent = t("unavailable");
+    toggle.className = "";
     status.textContent = "";
     status.className = "status";
   } else if (enabled) {
     toggle.disabled = false;
-    toggle.textContent = "Выключить на этом сайте";
+    toggle.textContent = t("disable");
     toggle.className = "off";
-    status.textContent = "Байпас включён - нужен F5";
+    status.textContent = t("statusOn");
     status.className = "status on";
   } else {
     toggle.disabled = false;
-    toggle.textContent = "Включить на этом сайте";
+    toggle.textContent = t("enable");
     toggle.className = "";
-    status.textContent = "Байпас выключен";
+    status.textContent = t("statusOff");
     status.className = "status off";
   }
 
@@ -60,7 +70,7 @@ function render(host, allowlist) {
     span.title = h;
     const rm = document.createElement("button");
     rm.textContent = "×";
-    rm.title = "Убрать";
+    rm.title = t("removeTitle");
     rm.addEventListener("click", async () => {
       const next = (await getAllowlist()).filter((x) => x !== h);
       await setAllowlist(next);
@@ -101,4 +111,5 @@ browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.allowlist) refresh();
 });
 
+applyStaticStrings();
 refresh();

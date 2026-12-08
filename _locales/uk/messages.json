@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "Focus Bypass",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Підміна фокусу/видимості по сайтах. За замовчуванням вимкнено, вмикається на домен у попапі.",
+    "description": "Extension description"
+  },
+  "hostLabel": {
+    "message": "Поточний сайт",
+    "description": "Hostname row label"
+  },
+  "noTab": {
+    "message": "немає доступу до вкладки",
+    "description": "When hostname cannot be read"
+  },
+  "enable": {
+    "message": "Увімкнути на цьому сайті",
+    "description": "Toggle button when disabled"
+  },
+  "disable": {
+    "message": "Вимкнути на цьому сайті",
+    "description": "Toggle button when enabled"
+  },
+  "unavailable": {
+    "message": "недоступно",
+    "description": "Toggle disabled"
+  },
+  "statusOn": {
+    "message": "Байпас увімкнено - потрібен F5",
+    "description": "Status when enabled"
+  },
+  "statusOff": {
+    "message": "Байпас вимкнено",
+    "description": "Status when disabled"
+  },
+  "activeDomains": {
+    "message": "Активні домени",
+    "description": "List heading"
+  },
+  "emptyList": {
+    "message": "Поки порожньо - увімкни на потрібному сайті",
+    "description": "Empty allowlist hint"
+  },
+  "reloadTitle": {
+    "message": "Перезавантажити вкладку",
+    "description": "Reload button tooltip"
+  },
+  "removeTitle": {
+    "message": "Прибрати",
+    "description": "Remove domain button tooltip"
+  }
+}

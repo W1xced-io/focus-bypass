@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "Focus Bypass",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Подмена фокуса/видимости по сайтам. По умолчанию выключено, включается на домен в попапе.",
+    "description": "Extension description"
+  },
+  "hostLabel": {
+    "message": "Текущий сайт",
+    "description": "Hostname row label"
+  },
+  "noTab": {
+    "message": "нет доступа к вкладке",
+    "description": "When hostname cannot be read"
+  },
+  "enable": {
+    "message": "Включить на этом сайте",
+    "description": "Toggle button when disabled"
+  },
+  "disable": {
+    "message": "Выключить на этом сайте",
+    "description": "Toggle button when enabled"
+  },
+  "unavailable": {
+    "message": "недоступно",
+    "description": "Toggle disabled"
+  },
+  "statusOn": {
+    "message": "Байпас включён - нужен F5",
+    "description": "Status when enabled"
+  },
+  "statusOff": {
+    "message": "Байпас выключен",
+    "description": "Status when disabled"
+  },
+  "activeDomains": {
+    "message": "Активные домены",
+    "description": "List heading"
+  },
+  "emptyList": {
+    "message": "Пока пусто - включи на нужном сайте",
+    "description": "Empty allowlist hint"
+  },
+  "reloadTitle": {
+    "message": "Перезагрузить вкладку",
+    "description": "Reload button tooltip"
+  },
+  "removeTitle": {
+    "message": "Убрать",
+    "description": "Remove domain button tooltip"
+  }
+}
