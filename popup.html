@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 300px;
+    font: 14px/1.45 system-ui, -apple-system, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    padding: 14px;
+  }
+  h1 { font-size: 14px; margin: 0 0 4px; font-weight: 600; }
+  .host {
+    font: 12px ui-monospace, Menlo, monospace;
+    color: #58a6ff;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin: 8px 0 12px;
+    word-break: break-all;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  button {
+    flex: 1;
+    background: #238636;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: 13px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button.off { background: #da3633; }
+  button.ghost {
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+  }
+  button:hover { filter: brightness(1.1); }
+  .status { font-size: 12px; color: #8b949e; margin-top: 10px; min-height: 16px; }
+  .status.on { color: #3fb950; }
+  .status.off { color: #8b949e; }
+  h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #8b949e;
+    margin: 14px 0 6px;
+    font-weight: 500;
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: 12px ui-monospace, Menlo, monospace;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 4px;
+  }
+  li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li button {
+    flex: 0 0 auto;
+    background: transparent;
+    border: 0;
+    color: #8b949e;
+    padding: 2px 6px;
+    font-size: 14px;
+    line-height: 1;
+  }
+  li button:hover { color: #f85149; filter: none; }
+  .empty { font-size: 12px; color: #484f58; }
+</style>
+</head>
+<body>
+  <h1>Focus Bypass</h1>
+  <div class="host" id="host">...</div>
+  <div class="row">
+    <button id="toggle">...</button>
+    <button class="ghost" id="reload" title="Перезагрузить вкладку">↻</button>
+  </div>
+  <div class="status" id="status"></div>
+  <h2>Активные домены</h2>
+  <ul id="list"></ul>
+  <div class="empty" id="empty" hidden>Пока пусто - включи на нужном сайте</div>
+  <script src="popup.js"></script>
+</body>
+</html>
