@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Bypass Test Lab</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c2333;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --amber: #d29922;
+    --blue: #58a6ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    padding: 24px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .badge {
+    display: inline-block;
+    font: 12px/1 var(--mono);
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--panel2);
+  }
+  .badge.ok { color: var(--green); border-color: #238636; }
+  .badge.bad { color: var(--red); border-color: #da3633; }
+  .badge.warn { color: var(--amber); border-color: #9e6a03; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { font-family: var(--mono); text-align: right; width: 90px; }
+  td.num.hot { color: var(--red); font-weight: 600; }
+  td.num.cold { color: var(--green); }
+  #summary {
+    font: 16px/1.4 var(--mono);
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    margin-bottom: 14px;
+  }
+  #summary.clean { border-color: #238636; color: var(--green); }
+  #summary.dirty { border-color: #da3633; color: var(--red); }
+  #log {
+    font: 12px/1.55 var(--mono);
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    height: 260px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .log-leave { color: var(--red); }
+  .log-return { color: var(--green); }
+  .log-info { color: var(--muted); }
+  .log-net { color: var(--blue); }
+  .log-poll { color: var(--amber); }
+  .steps { margin: 0; padding-left: 20px; color: var(--muted); }
+  .steps li { margin: 6px 0; }
+  .steps strong { color: var(--text); }
+  iframe {
+    width: 100%;
+    height: 200px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: 14px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <h1>Focus Bypass Test Lab</h1>
+  <p class="sub">Стенд из 6 детектов ухода из окна. Смотри на счётчики и лог: с выключенным расширением всё растёт, с включенным - стоит на нуле.</p>
+
+  <div id="summary">Армирование детектов...</div>
+
+  <div class="grid">
+    <div class="card full">
+      <h2>Как проверить</h2>
+      <ol class="steps">
+        <li><strong>Контроль (расширение OFF):</strong> выгрузи Focus Bypass в about:debugging, обнови страницу, переключись на другую вкладку на 3-5 секунд, вернись. Счётчики должны вырасти, в логе - красные строки leave и POST на «сервер».</li>
+        <li><strong>Байпас (расширение ON):</strong> загрузи расширение обратно, обнови страницу, снова уйди и вернись. Счётчики обязаны остаться 0, в логе не должно быть leave.</li>
+        <li>Повтори внутри iframe внизу - там свои детекты, расширение должно глушить и их.</li>
+      </ol>
+      <div class="hint">Не открывай DevTools во время замера - расфокус от панели может дать ложное срабатывание на части сайтов.</div>
+    </div>
+
+    <div class="card full">
+      <h2>Детекты (top-frame)</h2>
+      <table>
+        <thead>
+          <tr><th>Метод</th><th>Что слушает реальный сайт</th><th style="text-align:right">Срабатываний</th></tr>
+        </thead>
+        <tbody id="detectors"></tbody>
+      </table>
+      <div class="row">
+        <button id="btn-reset">Сбросить счётчики и лог</button>
+        <span class="badge" id="away-badge">away: -</span>
+        <span class="badge" id="poll-badge">poll samples: 0</span>
+        <span class="badge" id="hb-badge">hb gap: -</span>
+      </div>
+    </div>
+
+    <div class="card full">
+      <h2>Сетевой лог (эмуляция POST на сервер учителя)</h2>
+      <div id="log"></div>
+    </div>
+
+    <div class="card full">
+      <h2>Проверка внутри iframe (all_frames)</h2>
+      <iframe id="child" src="iframe.html" title="child frame"></iframe>
+      <div class="hint">Child-frame счётчики приходят сюда через postMessage. С расширением OFF iframe тоже должен ловить уход.</div>
+    </div>
+
+    <div class="card full">
+      <h2>Heartbeat gap (дополнительный канал)</h2>
+      <table>
+        <thead>
+          <tr><th>Метод</th><th>Что слушает реальный сайт</th><th style="text-align:right">Значение</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Timer heartbeat</td>
+            <td>setInterval 500ms: если интервал между тиками &gt; 1500ms - вкладка была в фоне (троттлинг браузера)</td>
+            <td class="num" id="hb-cell">-</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="hint">Этот канал НЕ закрывается content-script'ом: троттлинг фоновых таймеров - политика самого Firefox. Если он срабатывает при байпасе - это не дыра focus-bypass, а отдельная эвристика; лечится только на уровне браузера/ОС, не скриптом страницы.</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const DETECTORS = [
+    { id: "vis", name: "visibilitychange", desc: "document.addEventListener('visibilitychange')" },
+    { id: "blur", name: "window blur", desc: "window.addEventListener('blur')" },
+    { id: "focusout", name: "document focusout", desc: "document.addEventListener('focusout', ..., true)" },
+    { id: "onblur", name: "window.onblur =", desc: "присваивание свойства onblur (не addEventListener)" },
+    { id: "onvis", name: "document.onvisibilitychange =", desc: "присваивание свойства onvisibilitychange" },
+    { id: "mouseout", name: "mouseout за край окна", desc: "mouseout с relatedTarget=null (курсор ушёл из окна)" },
+    { id: "hiddenPoll", name: "document.hidden poll", desc: "setInterval 300ms: hidden===true" },
+    { id: "focusPoll", name: "hasFocus() poll", desc: "setInterval 300ms: document.hasFocus()===false" },
+    { id: "visPoll", name: "visibilityState poll", desc: "setInterval 300ms: visibilityState!=='visible'" },
+    { id: "pagehide", name: "pagehide", desc: "window 'pagehide' (свернул/закрыл/ушёл)" },
+  ];
+
+  const counts = Object.fromEntries(DETECTORS.map(d => [d.id, 0]));
+  const lastSeen = Object.fromEntries(DETECTORS.map(d => [d.id, null]));
+  let awaySince = null;
+  let awayTotalMs = 0;
+  let pollSamples = 0;
+  let hbMaxGap = 0;
+  let lastHb = performance.now();
+  let childCounts = {};
+
+  const logEl = document.getElementById("log");
+  const summaryEl = document.getElementById("summary");
+  const tbody = document.getElementById("detectors");
+
+  DETECTORS.forEach(d => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${d.name}</td><td style="color:var(--muted);font-size:13px">${d.desc}</td>
+      <td class="num cold" id="c-${d.id}">0</td>`;
+    tbody.appendChild(tr);
+  });
+
+  function ts() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 8) + "." + String(d.getMilliseconds()).padStart(3, "0");
+  }
+
+  function log(cls, msg) {
+    const line = document.createElement("div");
+    line.className = cls;
+    line.textContent = `${ts()}  ${msg}`;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function postServer(path, payload) {
+    log("log-net", `POST ${path}  ${JSON.stringify(payload)}`);
+  }
+
+  function render() {
+    let total = 0;
+    for (const d of DETECTORS) {
+      total += counts[d.id];
+      const cell = document.getElementById(`c-${d.id}`);
+      cell.textContent = counts[d.id];
+      cell.className = "num " + (counts[d.id] > 0 ? "hot" : "cold");
+    }
+    for (const [id, n] of Object.entries(childCounts)) {
+      total += n;
+      const cell = document.getElementById(`c-child-${id}`);
+      if (cell) {
+        cell.textContent = n;
+        cell.className = "num " + (n > 0 ? "hot" : "cold");
+      }
+    }
+
+    if (total === 0) {
+      summaryEl.className = "clean";
+      summaryEl.textContent = "OK - сайт ни разу не засчитал выход из окна (0 срабатываний)";
+    } else {
+      summaryEl.className = "dirty";
+      summaryEl.textContent = `ПОЙМАНО - ${total} срабатываний детекта ухода`;
+    }
+
+    document.getElementById("away-badge").textContent = awaySince
+      ? `away: идёт ${((performance.now() - awaySince) / 1000).toFixed(1)}s`
+      : `away total: ${(awayTotalMs / 1000).toFixed(1)}s`;
+    document.getElementById("poll-badge").textContent = `poll samples: ${pollSamples}`;
+    document.getElementById("hb-badge").textContent = `hb max gap: ${hbMaxGap}ms`;
+    document.getElementById("hb-cell").textContent = `${hbMaxGap} ms`;
+    document.getElementById("hb-cell").className = "num " + (hbMaxGap > 1500 ? "hot" : "cold");
+  }
+
+  function hit(id, detail) {
+    counts[id] += 1;
+    lastSeen[id] = Date.now();
+    log("log-leave", `LEAVE ${id}${detail ? " | " + detail : ""}`);
+    if (awaySince === null) {
+      awaySince = performance.now();
+      postServer("/api/leave", { event: id, at: new Date().toISOString(), frame: "top" });
+    }
+    render();
+  }
+
+  function ret(id) {
+    if (awaySince !== null) {
+      const ms = performance.now() - awaySince;
+      awayTotalMs += ms;
+      awaySince = null;
+      log("log-return", `RETURN after ${ms.toFixed(0)}ms`);
+      postServer("/api/return", { away_ms: Math.round(ms), event: id, frame: "top" });
+    } else {
+      log("log-return", `focus/visible again (${id})`);
+    }
+    render();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hit("vis");
+    else ret("vis");
+  });
+
+  window.addEventListener("blur", () => hit("blur"));
+  window.addEventListener("focus", () => ret("focus"));
+
+  document.addEventListener("focusout", () => hit("focusout"), true);
+
+  window.onblur = () => hit("onblur");
+  document.onvisibilitychange = () => {
+    if (document.visibilityState === "hidden") hit("onvis");
+    else ret("onvis");
+  };
+
+  document.addEventListener("mouseout", (e) => {
+    if (!e.relatedTarget && !e.toElement) hit("mouseout", "cursor left window");
+  });
+
+  window.addEventListener("pagehide", () => hit("pagehide"));
+
+  setInterval(() => {
+    pollSamples += 1;
+    if (document.hidden) hit("hiddenPoll");
+    if (document.hasFocus() === false) hit("focusPoll");
+    if (document.visibilityState !== "visible") hit("visPoll");
+    render();
+  }, 300);
+
+  setInterval(() => {
+    const now = performance.now();
+    const gap = now - lastHb;
+    lastHb = now;
+    if (gap > hbMaxGap) hbMaxGap = Math.round(gap);
+    if (gap > 1500) {
+      log("log-poll", `HEARTBEAT GAP ${Math.round(gap)}ms (фоновая вкладка / троттлинг)`);
+      postServer("/api/heartbeat_anomaly", { gap_ms: Math.round(gap) });
+    }
+    render();
+  }, 500);
+
+  setInterval(() => {
+    if (awaySince !== null) render();
+  }, 200);
+
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "child-detector") {
+      const { id, action } = e.data;
+      childCounts[id] = (childCounts[id] || 0) + (action === "hit" ? 1 : 0);
+      log(action === "hit" ? "log-leave" : "log-return",
+        `IFRAME ${action === "hit" ? "LEAVE" : "RETURN"} ${id}`);
+      if (action === "hit" && awaySince === null) {
+        awaySince = performance.now();
+        postServer("/api/leave", { event: id, frame: "iframe" });
+      } else if (action === "return" && awaySince !== null) {
+        const ms = performance.now() - awaySince;
+        awayTotalMs += ms;
+        awaySince = null;
+        postServer("/api/return", { away_ms: Math.round(ms), frame: "iframe" });
+      }
+      render();
+    }
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    for (const k of Object.keys(counts)) counts[k] = 0;
+    childCounts = {};
+    awaySince = null;
+    awayTotalMs = 0;
+    pollSamples = 0;
+    hbMaxGap = 0;
+    lastHb = performance.now();
+    logEl.innerHTML = "";
+    log("log-info", "счётчики сброшены");
+    render();
+  });
+
+  log("log-info", `page loaded | UA: ${navigator.userAgent.slice(0, 80)}...`);
+  log("log-info", "детекты активны - теперь переключи вкладку");
+  render();
+})();
+</script>
+</body>
+</html>

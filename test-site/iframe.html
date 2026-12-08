@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>iframe detector</title>
+<style>
+  body {
+    margin: 0;
+    font: 13px/1.45 system-ui, sans-serif;
+    background: #161b22;
+    color: #e6edf3;
+    padding: 12px 14px;
+  }
+  .badge {
+    display: inline-block;
+    font: 11px/1 ui-monospace, monospace;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid #30363d;
+    color: #8b949e;
+    margin-right: 6px;
+  }
+  .badge.ok { color: #3fb950; border-color: #238636; }
+  .badge.bad { color: #f85149; border-color: #da3633; }
+  #stats { margin-top: 8px; color: #8b949e; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  td, th { padding: 4px 8px; text-align: left; border-bottom: 1px solid #30363d; }
+  th { color: #8b949e; font-weight: 500; font-size: 11px; text-transform: uppercase; }
+  td.num { text-align: right; font-family: ui-monospace, monospace; width: 70px; }
+  td.num.hot { color: #f85149; font-weight: 600; }
+  td.num.cold { color: #3fb950; }
+</style>
+</head>
+<body>
+  <div>
+    <span class="badge" id="status">iframe: armed</span>
+    <span class="badge" id="hb">hb: -</span>
+  </div>
+  <table>
+    <thead><tr><th>iframe детект</th><th style="text-align:right">count</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="stats">samples: 0</div>
+
+<script>
+(() => {
+  const DETECTORS = [
+    { id: "vis", name: "visibilitychange" },
+    { id: "blur", name: "window blur" },
+    { id: "onblur", name: "window.onblur =" },
+    { id: "hiddenPoll", name: "document.hidden poll" },
+    { id: "focusPoll", name: "hasFocus() poll" },
+  ];
+  const counts = Object.fromEntries(DETECTORS.map(d => [d.id, 0]));
+  let awaySince = null;
+  let samples = 0;
+  let lastHb = performance.now();
+  let hbMax = 0;
+
+  const rows = document.getElementById("rows");
+  DETECTORS.forEach(d => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${d.name}</td><td class="num cold" id="c-${d.id}">0</td>`;
+    rows.appendChild(tr);
+  });
+
+  function post(action, id) {
+    parent.postMessage({ type: "child-detector", action, id }, "*");
+  }
+
+  function render() {
+    let total = 0;
+    for (const d of DETECTORS) {
+      total += counts[d.id];
+      const cell = document.getElementById(`c-${d.id}`);
+      cell.textContent = counts[d.id];
+      cell.className = "num " + (counts[d.id] > 0 ? "hot" : "cold");
+    }
+    const st = document.getElementById("status");
+    st.textContent = total === 0 ? "iframe: clean" : `iframe: caught ${total}`;
+    st.className = "badge " + (total === 0 ? "ok" : "bad");
+    document.getElementById("stats").textContent = `samples: ${samples}`;
+    document.getElementById("hb").textContent = `hb max: ${hbMax}ms`;
+  }
+
+  function hit(id) {
+    counts[id] += 1;
+    if (awaySince === null) {
+      awaySince = performance.now();
+      post("hit", id);
+    }
+    render();
+  }
+
+  function ret(id) {
+    if (awaySince !== null) {
+      awaySince = null;
+      post("return", id);
+    }
+    render();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hit("vis");
+    else ret("vis");
+  });
+  window.addEventListener("blur", () => hit("blur"));
+  window.addEventListener("focus", () => ret("focus"));
+  window.onblur = () => hit("onblur");
+
+  setInterval(() => {
+    samples += 1;
+    if (document.hidden) hit("hiddenPoll");
+    if (document.hasFocus() === false) hit("focusPoll");
+    render();
+  }, 300);
+
+  setInterval(() => {
+    const now = performance.now();
+    const gap = now - lastHb;
+    lastHb = now;
+    if (gap > hbMax) hbMax = Math.round(gap);
+    render();
+  }, 500);
+
+  render();
+})();
+</script>
+</body>
+</html>
